@@ -1,0 +1,122 @@
+protocol_id: stage8_external_v1
+version: 1.0.0
+frozen_at: "2026-09-28"
+status: frozen_small_sample_external_evaluation_locked
+purpose: "Stage 8 独立泛化、Adaptive DP Fusion 与可演奏性评价"
+
+scope:
+  downstream_task: "由音高、起止时间和可部署上下文预测六弦吉他的 string/fret"
+  upstream_task: "audio -> note events；只在端到端次要终点中评价"
+  tuning: [40, 45, 50, 55, 59, 64]
+  string_index_convention: "0=最低音E2，5=最高音E4"
+  fret_range: [0, 24]
+  capo: 0
+  core_note_policy: "排除 bend、harmonic 及无法还原唯一基准音高的技巧；另存 challenge split"
+
+data_roles:
+  development:
+    sources: [guitarset, synthtab_symbolic]
+    allowed_uses: [training, debugging, ablation, model_selection_exploration]
+    interpretation: "GuitarSet 已用于历史实验，Stage 8 仅作开发/探索性复核"
+  external_validation:
+    sources: [guitar_techs]
+    allowed_uses: [early_stopping, lambda_selection, gate_selection, data_scale_selection]
+    restriction: "必须按作品/演奏来源组与开发区互斥；同一 take 的录音视角不可跨区"
+  locked_external_test:
+    sources: [egset12]
+    future_extension_sources: [goat, preregistered_self_recordings]
+    allowed_uses: [single_confirmatory_release]
+    restriction: "当前只有 12 个独立作品组，按小样本外部测试报告；不得用窗口数量冒充独立来源组"
+  stress_test:
+    sources: [guitar_techs_chords_scales_techniques]
+    allowed_uses: [structure_stress, recording_condition_robustness]
+    restriction: "不得作为自然作品主终点或 GuitarSet solo/comp 语义的替代"
+
+grouping:
+  atomic_group: "composition_id + performance_id"
+  linked_variants: [amp_render, microphone_view, effect_version, crop, stem, repeated_take]
+  rule: "先将所有 linked_variants 绑定到同组，再划分；之后才允许切窗"
+  duplicate_detection:
+    exact: [source_identifier, normalized_symbolic_hash]
+    near: [normalized_pitch_interval_sequence, quantized_rhythm_fingerprint]
+    manual_review_required: true
+
+eligibility:
+  require:
+    - "六弦映射可由源标注显式恢复；普通 MIDI channel 不自动视作 string"
+    - "onset、offset/duration、pitch、string/fret 可对齐"
+    - "许可证允许当前非商业课程研究用途"
+    - "来源组和录音版本关系可追踪"
+  initial_core:
+    standard_tuning_only: true
+    capo_zero_only: true
+    ordinary_notes_only: true
+  exclusions_logged_per_track: true
+  manual_schema_audit:
+    monophonic_notes: 30
+    polyphonic_groups: 20
+    cross_group_sustains: 10
+    if_insufficient: "全量人工检查并记录样本不足"
+
+models:
+  confirmatory_comparison:
+    reference: fixed_soft_dp
+    candidate: adaptive_dp_fusion
+  fixed_soft_strength: "报告 lambda=alpha/tau，不单独用 alpha 表示先验强度"
+  adaptive_feature_ban:
+    - ground_truth_string
+    - ground_truth_chord_size
+    - ground_truth_solo_comp
+    - player_id
+    - filename
+    - dataset_source
+
+endpoints:
+  primary:
+    name: track_balanced_string_accuracy
+    contrast: adaptive_dp_fusion_minus_fixed_soft_dp
+    input: oracle_note_events
+    unit: composition_performance_group
+    direction: higher_is_better
+  secondary:
+    - end_to_end_note_string_f1
+    - chord_exact_match
+    - sustained_note_string_conflict_rate
+    - fret_span_proxy
+    - runtime_seconds
+  confirmatory_secondary_correction: holm
+  exploratory_strata:
+    - observed_polyphony_bin
+    - transcription_error_bin
+    - recording_condition
+    - source_dataset
+
+statistics:
+  pairing: "同一来源组、同一输入、同一评价代码下配对"
+  seed_aggregation: "先在组内平均 training seeds，再进入组级统计"
+  cluster_bootstrap:
+    clusters: composition_performance_group
+    replicates: 10000
+    rng_seed: 20260928
+  report: [point_effect, confidence_interval_95, per_seed_values, seed_range, sample_counts]
+  aspirational_confirmatory_groups: 30
+  current_locked_test_groups: 12
+  small_sample_rule: "不足 30 个独立自然作品/演奏组时降级为小样本外部验证，不以切窗补足"
+  power_check: "解封前用验证区组间方差估计可检测效应，不读取锁定测试预测"
+
+release_gate:
+  locked_now: true
+  unlock_requires:
+    - "S8-C 至 S8-F 的模型、配置、主次比较全部冻结"
+    - "locked split 的 12 个来源组 ID、文件哈希和排除日志齐全"
+    - "评测入口通过无泄漏与数学不变量测试"
+    - "候选模型和 fixed soft 模型卡已签名冻结"
+  release_count: 1
+  after_release: "不得据测试结果切换模型并继续称为同一次确认性验证；修改版标为 exploratory"
+
+data_budget:
+  initial_extra_disk_gb: 20
+  synthtab_symbolic_pilot_tracks: 1000
+  synthtab_next_scales: [5000, 10000]
+  prohibit_full_audio_download_for_symbolic_training: true
+

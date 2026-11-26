@@ -1,0 +1,6 @@
+-r requirements.txt
+gradio>=6.28,<7
+hf-midi-transcription==0.1.1
+librosa>=0.11,<0.12
+soundfile>=0.12,<1
+imageio-ffmpeg>=0.6,<1

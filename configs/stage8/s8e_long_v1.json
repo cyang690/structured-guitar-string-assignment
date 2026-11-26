@@ -1,0 +1,22 @@
+{
+  "protocol_id": "s8e_animetab_long_development_v1",
+  "status": "frozen_before_long_runs",
+  "source": "AnimeTAB accepted 209-work population, acceptance SHA256 required",
+  "arms": ["guitarset_steps_control", "animetab_pretrain"],
+  "architecture": "TransformerClassifier with identical initialization per matched pair",
+  "folds": [0, 1, 2, 3, 4],
+  "seeds": [0, 1, 2],
+  "pretrain_steps_each": 300,
+  "finetune_steps_each": 200,
+  "batch_windows": 16,
+  "learning_rate": 0.001,
+  "weight_decay": 0.0001,
+  "sampling": "uniform source track then uniform non-overlapping window",
+  "optimizer_boundary": "reset AdamW at GuitarSet fine-tuning for both arms",
+  "primary_development_endpoint": "paired GuitarSet fold-validation macro-F1, AnimeTAB minus equal-step GuitarSet control",
+  "secondary_development_endpoint": "paired GuitarSet fold-validation string accuracy",
+  "checkpoint_rule": "save final backbone of both arms for separately frozen E0-E3 decoder evaluation",
+  "selection_rule": "retain S8-D fixed soft as default unless a separately frozen external-validation comparison justifies a change; report all four E arms",
+  "forbidden": ["outer GuitarSet test", "GOAT predictions", "EGSet12 predictions", "external-test-driven tuning"],
+  "scope": "longer fixed-budget development comparison, not convergence or original SynthTab-scale dose study"
+}

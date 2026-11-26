@@ -1,0 +1,152 @@
+{
+  "version": "readiness_v4_in_v3_path",
+  "status": "ONE_TIME_EXTERNAL_EVALUATION_COMPLETE_RELOCKED",
+  "string_convention": "0=high_E_64;5=low_E_40",
+  "raw_retention": "retain_all; no raw deletions",
+  "goat_screen_policy": "old 75/76/101 heuristic sets superseded; v4 primary 76 independently regenerated and frozen",
+  "datasets": [
+    {
+      "id": "guitarset",
+      "role": "development_only",
+      "status": "ready_development",
+      "events": "data/processed/events_all.jsonl",
+      "events_sha256": "36dd55fc59a78ad74fd032febc3f6b741dae142b6119cdb2c69cabe18de3d93f",
+      "tracks": 360,
+      "event_count": 62476,
+      "split": "data/processed/splits_song_v2.json",
+      "predictions_allowed": true
+    },
+    {
+      "id": "guitar_techs",
+      "role": "external_validation",
+      "status": "ready_symbolic_string_validation_audio_e2e_locked",
+      "events": "data/processed/stage8/guitar_techs_events_high_to_low_v2.jsonl",
+      "events_sha256": "c6a518f90d7f77ca18569f872e3e7a542d5cf597e5898917d26b6e77f5a4fac9",
+      "event_count": 1948,
+      "tracks": 12,
+      "eligible_event_count": 1941,
+      "missing_referenced_files": [],
+      "predictions_allowed": true,
+      "allowed_prediction_scopes": [
+        "S8_D_oracle_MIDI_note_to_string_validation"
+      ],
+      "prohibited_prediction_scopes": [
+        "audio_to_note_end_to_end",
+        "ordinary_technique_only_claim"
+      ],
+      "blockers": [
+        "audio_e2e_requires_alignment_correction",
+        "ordinary_technique_subset_not_identifiable"
+      ],
+      "performer_group": "P3_music",
+      "feature_ready_events": "data/processed/stage8/guitar_techs_events_feature_ready_v3.jsonl",
+      "core_d_events": "data/processed/stage8/guitar_techs_events_core_d_v3.jsonl"
+    },
+    {
+      "id": "egset12",
+      "role": "locked_secondary_test",
+      "status": "one_time_scoped_evaluated_relocked",
+      "events": "data/processed/stage8/egset12_events_high_to_low_v2.jsonl",
+      "events_sha256": "fcccde4c881148157ca9536adde515da3fed0de868d26054f32827a3afd0fd3b",
+      "event_count": 1567,
+      "tracks": 12,
+      "eligible_event_count": 1567,
+      "missing_referenced_files": [],
+      "predictions_allowed": false,
+      "allowed_prediction_scopes": [],
+      "eligible_prediction_scopes_on_release": [
+        "S8_G_oracle_MIDI_note_to_string_secondary"
+      ],
+      "prohibited_prediction_scopes": [
+        "audio_to_note_end_to_end",
+        "ordinary_technique_only_claim",
+        "cross_performer_generalization"
+      ],
+      "blockers": [
+        "no_repeat_prediction_without_new_protocol_and_independent_test",
+        "audio_alignment_and_technique_labels_for_broader_claims"
+      ],
+      "performer_group": "single_professional_guitarist_per_official_zenodo_description",
+      "feature_ready_events": "data/processed/stage8/egset12_events_feature_ready_v3.jsonl",
+      "feature_ready_sha256": "3937801a7d73f92d22b4259c68dfd7ff222ef96037baa843c1512ae0d3fe37a5",
+      "quality_audit": "outputs/stage8/egset12_quality_audit.json",
+      "core_d_events": null
+    },
+    {
+      "id": "goat",
+      "role": "locked_primary_external_test",
+      "status": "one_time_evaluated_relocked",
+      "archive": "data/raw/stage8/GOAT.zip",
+      "archive_exists": true,
+      "archive_bytes": 11590831149,
+      "archived_expected_sha256": "24db599bc6a949daba2058a486628c27c95601d41a09d5f0e192b7956630f0c1",
+      "raw_items": 172,
+      "standard_capo0_aligned_candidates": 130,
+      "final_test_count": 76,
+      "events": "data/processed/stage8/goat/events_primary_v4_locked.jsonl",
+      "events_sha256": "a59f5d1561c562a181d5adf6b65164e41902944672eec0caed020fd62466f0e0",
+      "sensitivity_events": "data/processed/stage8/goat/events_sensitivity_v4_locked.jsonl",
+      "locked_manifest": "data/processed/stage8/goat/test_population_v4_frozen.json",
+      "diagnostics_only": "data/processed/stage8/goat/events_score_time_v4_candidates.jsonl",
+      "provisional_mapped_items": 109,
+      "provisional_mapped_events": 61599,
+      "provisional_core_events": 48440,
+      "predictions_allowed": false,
+      "blockers": [
+        "no_repeat_prediction_without_new_protocol_and_independent_test"
+      ]
+    },
+    {
+      "id": "synthtab_symbolic",
+      "role": "S8_E_original_symbolic_pretraining_source",
+      "status": "unavailable_symbolic_package_not_acquired",
+      "code": "external/SynthTab",
+      "code_readme_exists": true,
+      "expected_package": "all_jams_midi_V2_60000_tracks.zip",
+      "expected_bytes": 1113087972,
+      "official_baidu_share_file_confirmed": true,
+      "predictions_allowed": false,
+      "omitted_reason": "original source presently unavailable; S8-E reopened with AnimeTAB candidate audit",
+      "blockers": []
+    },
+    {
+      "id": "dadagp",
+      "role": "fallback_only_same_origin_as_synthtab",
+      "status": "not_acquired",
+      "predictions_allowed": false
+    },
+    {
+      "id": "animetab",
+      "role": "S8_E_recovery_symbolic_pretraining",
+      "status": "ready_scoped_internal_noncommercial_training",
+      "audit": "outputs/stage8/S8E_ANIMETAB_CANDIDATE_AUDIT.json",
+      "recovery_decision": "outputs/stage8/S8E_RECOVERY_DATA_DECISION.md",
+      "acceptance": "outputs/stage8/S8E_ANIMETAB_DATA_ACCEPTANCE.json",
+      "events": "data/processed/stage8/animetab/events_training_candidate_v2.jsonl",
+      "events_sha256": "d6e48444704423c0a27fa6379730ec4d4b98cce1a74106121eff13a3dd04f96e",
+      "original_full_songs": 403,
+      "qualified_works": 209,
+      "eligible_events": 126309,
+      "training_allowed": true,
+      "training_scope": "internal_noncommercial_course_research_only",
+      "raw_score_redistribution_allowed": false,
+      "predictions_allowed": false,
+      "limitations": [
+        "not_equivalent_to_original_synthtab_scale",
+        "underlying_composition_rights_not_independently_certified"
+      ]
+    },
+    {
+      "id": "gaps",
+      "role": "existing_frozen_upstream_checkpoint",
+      "status": "reuse_stage6_checkpoint_no_dataset_download",
+      "dataset_is_independent_test": false
+    },
+    {
+      "id": "self_recorded_or_human_playability",
+      "role": "optional_S8_F",
+      "status": "not_collected",
+      "predictions_allowed": false
+    }
+  ]
+}
