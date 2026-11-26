@@ -1,15 +1,4 @@
-"""S5.1: 序列窗口模块单元测试。
-
-覆盖 STAGE5_PLAN §6 S5.1 判据：
-  - 空/短/超长 track
-  - group 绝不被切断（全数据 62476 事件断言）
-  - 合并确定性
-  - 事件覆盖无遗漏无重复（每事件合并权重和=1）
-  - 窗数计数
-  - gap 特征正确性
-  - collate padding mask
-  - 正弦位置编码
-"""
+"""Tests for Sequence."""
 import math
 import os
 import sys
@@ -293,7 +282,7 @@ def test_prepare_track_windows_group_not_cut():
 
 # ---------------------------------------------------------------- 全量数据断言
 @pytest.mark.skipif(
-    not os.path.isfile(os.path.join(PROJECT_ROOT, "data", "processed", "events_all.jsonl")),
+    not os.path.isfile(os.path.join(PROJECT_ROOT, "data", "processed", "events.jsonl")),
     reason="requires locally prepared GuitarSet events",
 )
 def test_split_group_not_cut_all_data():
@@ -331,7 +320,7 @@ def test_split_group_not_cut_all_data():
 
 
 @pytest.mark.skipif(
-    not os.path.isfile(os.path.join(PROJECT_ROOT, "data", "processed", "events_all.jsonl")),
+    not os.path.isfile(os.path.join(PROJECT_ROOT, "data", "processed", "events.jsonl")),
     reason="requires locally prepared GuitarSet events",
 )
 def test_split_coverage_all_data():

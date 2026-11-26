@@ -1,17 +1,4 @@
-"""S5.5: neuralized chord-aware DP (hard 解码, STAGE5_PLAN §4.5 B)。
-
-一元代价 = 组内各音符 −neural_logits(i, 分配的弦) 之和；
-状态枚举与转移代价原样复用 src/baselines/chord_dp.py 的
-enumerate_states + transition_cost_matrix + viterbi（Stage 3 冻结权重）。
-
-单射状态结构性保证: conflict=0、span 违规仅在 Stage 3 已验证的极低率。
-
-明确不在 hard 里再加 alpha·log_p_dp（min-marginal 已含转移代价，
-叠加等于双重计数；该排除写入 run_log）。
-
-退化一致性: 神经 logits 均匀时（所有合法弦 logit 相同），一元代价仅来自
-弦合法性（合法=0，非法=+inf），hard 解码退化为原 DP（转移代价主导）。
-"""
+"""Decode joint guitar fingerings from neural string scores."""
 from __future__ import annotations
 
 import os
@@ -76,13 +63,13 @@ def neural_viterbi(
       1. 按 chord_group 分组（与 chord_dp.predict_track 同顺序）
       2. 每 group 用 enumerate_states 枚举单射状态
       3. 一元代价 = -sum_r neural_log_probs[event_idx, state.strings[r]]
-      4. 转移代价原样复用 transition_cost_matrix（Stage 3 冻结权重）
-      5. 跑 viterbi（Stage 3 实现，已验证确定性 + 0 冲突）
+      4. 转移代价原样复用 transition_cost_matrix（ 冻结权重）
+      5. 跑 viterbi（ 实现，已验证确定性 + 0 冲突）
 
     Args:
         events: track 事件列表（onset 排序）
         neural_log_probs: (N, 6) 逐事件神经 log 概率（合法弦 ≤0，非法 -inf）
-        w: DP 转移代价权重（Stage 3 冻结 best_weights）
+        w: DP 转移代价权重（ 冻结 best_weights）
 
     Returns:
         list[dict] 预测（与 chord_dp.predict_track / evaluate_transformer 同 schema）
@@ -175,7 +162,7 @@ def predict_with_hard_fusion(
 
     流程:
       1. Transformer 窗口化 + 概率合并 -> 逐事件 log 概率
-      2. 用神经 log 概率作一元代价跑 Viterbi（转移代价用 Stage 3 冻结权重）
+      2. 用神经 log 概率作一元代价跑 Viterbi（转移代价用  冻结权重）
       3. 单射状态结构性保证 conflict=0
 
     明确不加 alpha·log_p_dp（min-marginal 已含转移代价，叠加=双重计数）。

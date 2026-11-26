@@ -1,4 +1,4 @@
-"""Stage 7 Gradio interface for audio-to-tablature demonstration."""
+"""FretFlow audio-to-tablature demonstration."""
 from __future__ import annotations
 
 import html
@@ -14,12 +14,12 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
 from baselines.legal_strings import OPEN_PITCH, legal_strings
-from web.audio_pipeline import Stage7AudioPipeline
+from web.audio_pipeline import AudioPipeline
 from web.export import export_ascii_tab, export_json, export_midi, export_tab_png
 from web.easy_play import predict_easy_play
 from web.playback import playback_html, CSS as PLAYBACK_CSS, JS as PLAYBACK_JS
 
-CASES = ROOT / "outputs/stage7/demo_cases"
+CASES = ROOT / "runs/demo/demo_cases"
 MANIFEST_PATH = CASES / "manifest.json"
 CASE_MAP = {
     case["slug"]: case
@@ -37,7 +37,7 @@ _PIPELINE = None
 def pipeline():
     global _PIPELINE
     if _PIPELINE is None:
-        _PIPELINE = Stage7AudioPipeline()
+        _PIPELINE = AudioPipeline()
     return _PIPELINE
 
 
@@ -58,7 +58,7 @@ def load_case(slug: str):
         export_ascii_tab(export_dir / f"tab_{method}.txt", events, pred)
         export_tab_png(export_dir / f"tab_{method}.png", events, pred, method)
     payload = {
-        "schema_version": "stage7-demo-v1", "source_name": case["track_id"],
+        "schema_version": "fretflow-replay-v1", "source_name": case["track_id"],
         "playback_path": str((ROOT / case["audio_path"]).resolve()),
         "audio": {"duration_sec": case["duration_sec"]}, "events": events,
         "predictions": predictions, "probabilities": {},
@@ -274,7 +274,7 @@ def apply_edit(payload, label, index, position):
     edited = json.loads(json.dumps(payload))
     edited["predictions"][key][i]["pred_string"] = string
     edited["predictions"][key][i]["pred_fret"] = fret
-    out = ROOT / "outputs/stage7/user_edits" / edited.get("audio_sha256", edited["source_name"].replace("/", "_"))
+    out = ROOT / "runs/demo/user_edits" / edited.get("audio_sha256", edited["source_name"].replace("/", "_"))
     out.mkdir(parents=True, exist_ok=True)
     json_path, png_path = out / f"edited_{key}.json", out / f"edited_{key}.png"
     export_json(json_path, {"source": edited["source_name"], "method": key, "events": edited["events"], "prediction": edited["predictions"][key]})

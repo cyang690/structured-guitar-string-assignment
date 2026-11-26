@@ -1,29 +1,4 @@
-"""把位关系分解诊断（STAGE4_PLAN §5，源于 Rock solo 反例的用户实测发现）。
-
-用户实测 + 数据证实：规则模型（min-motion DP）与 GT 的分歧常是"同一手型
-在另一把位的系统性平移"（等价把位实现，如 Δ=(弦+1, 品+4~5) 恰好对应调弦
-间隔），而非随机错误。string accuracy 无法区分二者，本模块对每个 track 计算：
-
-  - Δ(string, fret) 联合分布（仅统计 pred != true 的事件）
-  - 指法轮廓相关 r(GT_fret, pred_fret)（Pearson，全体事件）
-  - 主导 Δ 模式占比 top_share 与 |Δs|<=1 占比
-
-自动分类标签：
-  exact           全部事件与 GT 一致
-  dominant_shift  主导 Δ 模式覆盖 >=50% 分歧事件（等价平移的必要条件）
-  mixed           主导模式覆盖 30-50%
-  scattered       主导模式覆盖 <30%（散乱，倾向真错误）
-
-判读纪律（S4.8 规则 R1/R2，Stage 4 实测 + 17 项审计，Stage 5 必须沿用）：
-  1. Δf=±4/±5 品是吉他定弦的物理恒等式（fret=pitch−open[string]），换相邻弦
-     必然如此，对任何弦预测器恒真 —— **不得**用 Δ 频次证明"等价把位实现"。
-  2. dominant_shift 只是必要条件不是充分条件：学习模型（MLP）的全局边际偏好
-     p(string|pitch) 会让整曲 Δ 重复从而触发该标签，但手型轮廓并不保持。
-  3. 等价实现结论必须 **label 与 contour_r 联读**：r≥0.8 强等价（手型保持）、
-     r<0.3 弦域偏移（非等价）；阈值为描述性，报告给全分布。
-     S4.8 实测：MLP 全 360 track r 中位 0.3225（281 dominant 但仅 2.2% r≥0.8）；
-     DP r 中位 0.4118。详见 .plan/STAGE4_PLAN.md §10 S4.8。
-"""
+"""Position analysis."""
 from __future__ import annotations
 
 from collections import Counter

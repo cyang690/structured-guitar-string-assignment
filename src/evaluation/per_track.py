@@ -1,12 +1,4 @@
-"""per-track 指标口径单一来源 (E1 对比表全部行共用)。
-
-协议 (总计划 5.2, 与 STAGE3/STAGE4 一致):
-  - 每个 track 先算指标 -> 组内算术平均 (避免长曲目支配)
-  - 6 fold 的 val/test 各自并集 = 全部 360 track (每首恰一次)
-  - 报告: 跨 fold mean±std + 池化 per-track 值 bootstrap 95% CI (seed=0)
-
-使用者: scripts/run_rules_all_folds.py (规则), src/evaluation/evaluate_mlp.py (MLP)。
-"""
+"""Per track."""
 from __future__ import annotations
 
 import numpy as np

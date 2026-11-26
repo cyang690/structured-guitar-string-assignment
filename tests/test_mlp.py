@@ -1,12 +1,4 @@
-"""S4.2: mlp.py 单元测试。
-
-覆盖 STAGE4_PLAN 第 6 节 S4.2 判据:
-    - 输出形状 (B, 6)
-    - 非法弦 logit = -inf
-    - 同 seed 确定性初始化
-    - 合法 mask 与 baselines.legal_strings 一致性
-    - 核心判据: 任意 pitch 下 softmax 后非法弦概率恒 0
-"""
+"""Tests for Mlp."""
 import copy
 import os
 import sys
@@ -33,7 +25,7 @@ def _random_features(batch: int, seed: int = 0) -> torch.Tensor:
 
 
 # ---------------------------------------------------------------
-# 1. 网络结构 (总计划 4.4: 2x128 + Dropout(0.2) + Linear(6))
+# 1. 网络结构 + Linear(6))
 # ---------------------------------------------------------------
 
 class TestArchitecture:
@@ -228,7 +220,6 @@ class TestTrainingBehaviour:
 
 
 # ---------------------------------------------------------------
-# 7. 完整模型组合 (S4.3: EventFeatureEncoder + MLPClassifier)
 # ---------------------------------------------------------------
 
 class TestMLPModelComposition:

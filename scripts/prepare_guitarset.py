@@ -9,7 +9,7 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from data.extract_events import extract_events_from_row
+from data.guitarset import extract_events_from_row
 
 STYLES = {
     "BN": "Bossa Nova",
@@ -23,7 +23,7 @@ STYLES = {
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("annotation_zip", type=Path)
-    parser.add_argument("--output", type=Path, default=ROOT / "data/processed/events_all.jsonl")
+    parser.add_argument("--output", type=Path, default=ROOT / "data/processed/events.jsonl")
     args = parser.parse_args()
 
     events = []

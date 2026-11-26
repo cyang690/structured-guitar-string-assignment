@@ -1,4 +1,4 @@
-"""S3.2: lowest_fret baseline 单元测试。"""
+"""Tests for Lowest fret."""
 import os
 import sys
 

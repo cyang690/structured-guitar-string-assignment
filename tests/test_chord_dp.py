@@ -1,9 +1,4 @@
-"""S3.3: chord group 状态枚举 + beam 剪枝 单元测试。
-
-验收判据 (STAGE3_PLAN.md S3.3):
-  - 手算 2 音/3 音和弦的状态数与枚举一致;
-  - 无任何状态含同弦冲突。
-"""
+"""Tests for Chord dp."""
 import os
 import statistics
 import sys
@@ -191,7 +186,7 @@ class TestBeamPruning:
 
 class TestInvalidInput:
     def test_unplayable_pitch_raises(self):
-        """数据保证全部音高可演奏 (Stage 2 验证), 出现不可演奏音高应显式报错。"""
+        """数据保证全部音高可演奏 ( 验证), 出现不可演奏音高应显式报错。"""
         with pytest.raises(ValueError, match="no legal string"):
             enumerate_states([64, 89])
 
@@ -200,7 +195,6 @@ class TestInvalidInput:
 
 
 # ---------------------------------------------------------------
-# 6. S3.4: unary / transition / Viterbi 手算 DP 表
 # ---------------------------------------------------------------
 
 class TestUnaryCost:

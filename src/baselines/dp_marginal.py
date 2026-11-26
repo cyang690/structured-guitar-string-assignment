@@ -1,28 +1,4 @@
-"""S3.6: Forward-backward min-marginal (总计划 §4.3 的严格实现)。
-
-定义 (逐条对照 PROJECT_PLAN_REVISED.md §4.3):
-  前向  F[t][j] = unary(j)                          (t = 0)
-        F[t][j] = unary(j) + min_i (F[t-1][i] + trans(i, j))
-  后向  B[T-1][j] = 0
-        B[t][j] = min_k (trans(j, k) + unary(k) + B[t+1][k])
-  状态 min-marginal:
-        C_state[t][j] = F[t][j] + B[t][j]
-        = 约束路径经过状态 j 时的整条序列最小总代价
-  事件级 (总计划原文: "和弦事件的单音 min-marginal, 从所有包含
-  '该音使用该弦'的合法和弦状态中取最低路径代价"):
-        C_i(s) = min{ C_state[t][j] : j 中第 r 个音的弦 = s }
-        无合法状态 -> +inf (cost) / False (mask)
-  代价 -> 概率 (总计划原文公式):
-        log_p_dp(i, s) = log_softmax(-C_i(s) / tau)
-        非法弦 = -inf
-
-性质 (测试覆盖):
-  - min_s C_i(s) = C_total 对每个事件恒成立 (任意最优路径必给每个音
-    分配某根弦, 且所有状态被枚举到);
-  - C_i(viterbi 弦) = C_total -> argmax log_p_dp 与 Viterbi 一致
-    (数学上与 tau 无关, tau 只控制分布锐度);
-  - 合法弦概率和 = 1, 非法弦 = -inf。
-"""
+"""Compute forward/backward minimum path costs for candidate strings."""
 from __future__ import annotations
 
 import numpy as np
@@ -42,7 +18,7 @@ def min_marginal_costs(
 
     Args:
         events: 该 track 的事件列表 (onset 排序, 含 pitch/chord_group/chord_size)。
-        w: DP 代价权重 (S3.5 调定值)。
+        w: DP 代价权重 ( 调定值)。
 
     Returns:
         costs: (N, 6) float64, C_i(s); 非法弦 = +inf。
@@ -104,7 +80,7 @@ def min_marginal_costs(
 def costs_to_log_p_dp(costs: np.ndarray, tau: float) -> np.ndarray:
     """log_p_dp(i,s) = log_softmax(-C_i(s)/tau), 非法弦 (+inf) = -inf。
 
-    仅对合法弦做 logsumexp, 保证合法弦概率和 = 1 (总计划 §4.3)。
+    仅对合法弦做 logsumexp, 保证合法弦概率和 = 1。
     """
     assert tau > 0
     logits = -costs / tau          # C=+inf -> logit=-inf

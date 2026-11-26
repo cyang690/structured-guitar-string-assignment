@@ -1,7 +1,4 @@
-"""S3.1: legal_strings.py 单元测试。
-
-覆盖总计划 4.1 节要求的边界: 空弦、单一合法弦、多个合法弦、范围边界。
-"""
+"""Tests for Legal strings."""
 import os
 import sys
 
@@ -33,7 +30,7 @@ class TestConstants:
 
 
 # ---------------------------------------------------------------
-# 2. 空弦音 (总计划: 空弦)
+# 2. 空弦音
 # ---------------------------------------------------------------
 
 class TestOpenStrings:
@@ -59,7 +56,7 @@ class TestOpenStrings:
 
 
 # ---------------------------------------------------------------
-# 3. 单一合法弦 (总计划: 单一合法弦)
+# 3. 单一合法弦
 # ---------------------------------------------------------------
 
 class TestSingleCandidate:
@@ -77,7 +74,7 @@ class TestSingleCandidate:
 
 
 # ---------------------------------------------------------------
-# 4. 多个合法弦 (总计划: 多个合法弦)
+# 4. 多个合法弦
 # ---------------------------------------------------------------
 
 class TestMultipleCandidates:
@@ -103,7 +100,7 @@ class TestMultipleCandidates:
 
 
 # ---------------------------------------------------------------
-# 5. 范围边界 (总计划: 范围边界)
+# 5. 范围边界
 # ---------------------------------------------------------------
 
 class TestRangeBoundaries:
@@ -152,7 +149,7 @@ class TestMaskAndHelpers:
         assert legal_mask(60) == legal_mask(60)
 
     def test_guitarset_observed_range_playable(self):
-        """Stage 2 实测音域 40-72 应全部可演奏。"""
+        """ 实测音域 40-72 应全部可演奏。"""
         for pitch in range(40, 73):
             assert is_playable(pitch), f"pitch {pitch} 意外不可演奏"
 

@@ -1,12 +1,4 @@
-"""S5.5: neural_dp (hard 解码 = neuralized chord-aware DP) 单元测试。
-
-覆盖关键性质:
-  - 退化一致性: 神经 logits 均匀时退化为原 DP（Viterbi 同路径）
-  - conflict=0（单射状态结构性保证）
-  - 输出 schema 与 chord_dp.predict_track 一致
-  - 神经偏好能改变 Viterbi 路径（不是退化情形）
-  - 非法弦 log p = -inf 时该状态被排除
-"""
+"""Tests for Neural dp."""
 import os
 import sys
 

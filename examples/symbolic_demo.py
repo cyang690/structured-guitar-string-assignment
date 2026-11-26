@@ -19,7 +19,7 @@ def main():
         for group, (onset, pitches) in enumerate(phrase)
         for pitch in pitches
     ]
-    output = ROOT / "outputs" / "example_tab.txt"
+    output = ROOT / "runs" / "example_tab.txt"
     output.parent.mkdir(exist_ok=True)
     export_ascii_tab(output, events, predict_track(events))
     print(output.read_text(encoding="utf-8"))

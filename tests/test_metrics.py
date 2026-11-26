@@ -1,4 +1,4 @@
-"""S3.5: metrics.py 单元测试（手算混淆矩阵与指标值）。"""
+"""Tests for Metrics."""
 import os
 import sys
 

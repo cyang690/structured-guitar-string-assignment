@@ -1,15 +1,4 @@
-"""合法弦枚举：给定 MIDI 音高，返回标准调弦下所有可演奏的 (弦, 品位)。
-
-标准调弦 (与 Stage 2 一致):
-    string 0 = 高音 E4, MIDI 64
-    string 1 = B3,      MIDI 59
-    string 2 = G3,      MIDI 55
-    string 3 = D3,      MIDI 50
-    string 4 = A2,      MIDI 45
-    string 5 = 低音 E2, MIDI 40
-
-品位 fret = pitch - open_pitch[string]，合法范围 0..24。
-"""
+"""Legal strings."""
 from __future__ import annotations
 
 # 弦 0..5 的空弦 MIDI 音高

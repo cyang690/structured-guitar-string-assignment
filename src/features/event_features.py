@@ -1,24 +1,4 @@
-"""S4.1: 事件特征化模块（Stage 4 MLP 与 Stage 5 Transformer 共享）。
-
-从 events_all.jsonl 的现有字段构造 36 维事件特征，供弦位分类模型使用。
-
-特征布局（总计划 3.3 / STAGE4_PLAN 4.1）:
-
-    [0:32)  pitch embedding      离散词表查表, nn.Embedding(49, 32)
-    [32]    log(duration)        自然对数; 非法值回退 log(MIN_DURATION)
-    [33]    sin(2*pi*phase)      beat_phase 先对 1.0 取模归入 [0,1)
-    [34]    cos(2*pi*phase)
-    [35]    chord_size / 6       归一化和弦规模
-
-设计约束:
-
-    - 字段白名单: 仅读取 pitch / duration / beat_phase / chord_size 四个字段,
-      其余字段 (track_id / style / mode / string / fret 等) 一律不进入特征。
-    - 特征版本号 FEATURE_VERSION 随 feature_spec() 写入 checkpoint,
-      Stage 5 必须复用同一版本以保证 E1 公平比较。
-    - 数值变换保持为纯 Python 函数（可独立测试、可离线缓存）,
-      torch 模块只负责 embedding 查表与拼接。
-"""
+"""Event features."""
 from __future__ import annotations
 
 import math
@@ -28,7 +8,6 @@ import numpy as np
 import torch
 from torch import nn
 
-# 特征版本号：写入 checkpoint 元数据，Stage 5 复用同一版本
 FEATURE_VERSION = "v1.0"
 
 # --- pitch 词表（MIDI 40-88, 与 legal_strings 可演奏范围一致） ---
@@ -70,8 +49,8 @@ def normalize_beat_phase(phase: Any) -> float:
 def safe_log_duration(duration: Any) -> float:
     """log(duration)；非法值（缺失/NaN/inf/<=0）回退 log(MIN_DURATION)。
 
-    Stage 2 预检确认 62476 事件 duration 全部干净, 回退分支仅为
-    Stage 6 端到端场景（GAPS 输出）的防御性处理。
+     预检确认 62476 事件 duration 全部干净, 回退分支仅为
+     端到端场景（GAPS 输出）的防御性处理。
     """
     fallback = math.log(MIN_DURATION)
     if duration is None:
@@ -144,7 +123,7 @@ def featurize_events(events: Iterable[dict]) -> dict[str, np.ndarray]:
 
 
 def feature_spec() -> dict:
-    """特征规格（随 checkpoint 落盘的元数据；接口冻结, Stage 5 复用）。"""
+    """特征规格（随 checkpoint 落盘的元数据；接口冻结,  复用）。"""
     return {
         "feature_version": FEATURE_VERSION,
         "used_fields": list(USED_FIELDS),

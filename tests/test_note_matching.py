@@ -1,11 +1,4 @@
-"""S6-C: note_matching.py 单元测试.
-
-覆盖 STAGE6_PLAN §6 S6-C 通过条件:
-  - 重复预测、密集同音、边界 50 ms、并列、空 truth/prediction;
-  - 一对一最小代价二分匹配 (非贪心);
-  - 并列以稳定 event ID 打破;
-  - offset/duration 不作匹配门槛.
-"""
+"""Tests for Note matching."""
 import os
 import sys
 

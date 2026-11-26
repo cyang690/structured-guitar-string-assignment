@@ -1,12 +1,4 @@
-"""S4.1: event_features.py 单元测试。
-
-覆盖 STAGE4_PLAN 第 6 节 S4.1 判据:
-    - beat_phase ∈ [0,1) 编码正确（含 1.000 浮点边界与负值回卷）
-    - log-duration 单调
-    - 无力度字段读取（源码级断言）+ 白名单外字段不影响输出（功能断言）
-    - 空/异常 duration 处理
-    - (数据存在时) 全量 62476 事件特征化无 NaN/Inf
-"""
+"""Tests for Event features."""
 import json
 import math
 import os
@@ -28,7 +20,7 @@ from features.event_features import (  # noqa: E402
     feature_spec, EventFeatureEncoder,
 )
 
-EVENTS_PATH = os.path.join(PROJECT_ROOT, "data", "processed", "events_all.jsonl")
+EVENTS_PATH = os.path.join(PROJECT_ROOT, "data", "processed", "events.jsonl")
 MODULE_PATH = os.path.join(PROJECT_ROOT, "src", "features", "event_features.py")
 
 
@@ -38,7 +30,7 @@ def _module_source() -> str:
 
 
 # ---------------------------------------------------------------
-# 1. 源码级约束 (总计划硬约束: 不使用力度特征)
+# 1. 源码级约束
 # ---------------------------------------------------------------
 
 class TestSourceLevelConstraints:
@@ -58,7 +50,6 @@ class TestSourceLevelConstraints:
 
 
 # ---------------------------------------------------------------
-# 2. beat_phase 编码 (S4.1 测试要求: beat_phase∈[0,1) 编码正确)
 # ---------------------------------------------------------------
 
 class TestBeatPhase:
@@ -105,7 +96,6 @@ class TestBeatPhase:
 
 
 # ---------------------------------------------------------------
-# 3. log-duration (S4.1 测试要求: 单调、空/异常处理)
 # ---------------------------------------------------------------
 
 class TestLogDuration:
@@ -170,7 +160,7 @@ class TestPitchIndex:
         assert pitch_to_index(64) == 24
 
     def test_out_of_range_clamps_to_boundary(self):
-        """越界 pitch (Stage 6 GAPS 异常输出) 截断到词表边界而非崩溃。"""
+        """越界 pitch ( GAPS 异常输出) 截断到词表边界而非崩溃。"""
         assert pitch_to_index(20) == 0
         assert pitch_to_index(39) == 0
         assert pitch_to_index(89) == PITCH_VOCAB_SIZE - 1
@@ -243,7 +233,7 @@ class TestFeaturizeEvents:
     def test_real_first_record_finite(self):
         """数据文件存在时: 首条真实记录特征化为有限值。"""
         if not os.path.exists(EVENTS_PATH):
-            pytest.skip("events_all.jsonl 不存在")
+            pytest.skip("events.jsonl 不存在")
         with open(EVENTS_PATH, "r", encoding="utf-8") as f:
             first = json.loads(f.readline())
         feats = event_continuous_features(first)
@@ -300,10 +290,9 @@ class TestEventFeatureEncoder:
 
 
 # ---------------------------------------------------------------
-# 9. 全量数据验证 (S4.1 判据: 62476 事件特征化无 NaN)
 # ---------------------------------------------------------------
 
-@pytest.mark.skipif(not os.path.exists(EVENTS_PATH), reason="events_all.jsonl 不存在")
+@pytest.mark.skipif(not os.path.exists(EVENTS_PATH), reason="events.jsonl 不存在")
 class TestFullDataset:
     def test_all_62476_events_finite(self):
         events = []

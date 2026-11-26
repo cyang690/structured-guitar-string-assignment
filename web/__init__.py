@@ -1,1 +1,1 @@
-"""Stage 7 local demonstration application."""
+"""Guitar string-assignment components."""

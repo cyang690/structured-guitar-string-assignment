@@ -1,16 +1,4 @@
-"""S5.1: 序列窗口切分、合并与位置编码（Stage 5 Transformer 专用）。
-
-STAGE5_PLAN §4.1–4.2:
-  - 窗长 ≤128 事件，按 chord_group 对齐（同一组绝不切到两个窗）
-  - 训练窗：不重叠（stride = 窗长），每事件每 epoch 恰好计一次损失
-  - 评价窗：stride = 64（同样 group 对齐），重叠事件的 softmax 概率跨窗平均后 argmax
-  - gap 特征：log1p(onset_i - onset_{i-1})，首事件 gap=0
-  - 正弦位置编码：窗内序号，无参数
-
-共享约束（不改动 Stage 4 冻结件）：
-  - event_features v1.0 的 36 维当前事件特征原样复用
-  - gap + 位置编码是 Transformer 专用增补（总计划 §3.3 许可）
-"""
+"""Construct group-aligned context windows and merge overlapping predictions."""
 from __future__ import annotations
 
 import math

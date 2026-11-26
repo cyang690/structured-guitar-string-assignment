@@ -1,12 +1,4 @@
-"""S5.5: prior_fusion (soft 融合) 单元测试。
-
-覆盖关键性质:
-  - alpha=0 时等价于纯神经 argmax
-  - alpha→∞ 时等价于纯 DP argmax
-  - 非法弦 = -inf
-  - 合法弦 fused log p 有限
-  - shape mismatch / 负 alpha 报错
-"""
+"""Tests for Prior fusion."""
 import os
 import sys
 

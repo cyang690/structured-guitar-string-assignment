@@ -1,13 +1,4 @@
-"""Chord-aware DP（Baseline 2: minimum-motion）。
-
-S3.3 步骤 A：chord group 候选状态枚举 + beam 剪枝。
-  - 对一个 group 的 pitch 列表，笛卡尔积枚举每个音的合法 (string, fret)；
-  - 过滤同弦冲突（单射约束：一根弦同一时刻最多一个音）；
-  - 状态数超过 max_states 时按代理 unary 代价保留最优的前 max_states 个。
-
-一个"状态" = 组内每个音符的一个 (string, fret) 指派方案。
-后续 S3.4 在状态序列上跑 Viterbi，S3.6 在同一状态空间上做 forward-backward。
-"""
+"""Enumerate feasible chord states and decode minimum-cost paths."""
 from __future__ import annotations
 
 import itertools
@@ -15,7 +6,6 @@ import statistics
 
 from .legal_strings import legal_strings
 
-# beam 截断用的代理 unary 代价（非 S3.4 的加权代价，仅用于剪枝排序）：
 # 跨度为主惩罚 + 把位轻微惩罚，量纲无实际意义，只要求单调合理。
 _PRUNE_SPAN_WEIGHT = 1.0
 _PRUNE_POS_WEIGHT = 0.1
@@ -43,7 +33,7 @@ def enumerate_states(
         max_states: beam 上限；超出时按代理 unary 保留最优前 max_states 个。
         max_span: 手掌跨度硬过滤（>max_span 的状态直接丢弃）；None=不过滤。
             默认关闭：真值中存在跨度较大的和弦，硬过滤可能使组无解，
-            跨度代价在 S3.4 中以 soft penalty（w_span）处理。
+            跨度代价在  中以 soft penalty（w_span）处理。
 
     Returns:
         状态列表，每个状态为 dict (计划 §3.3 步骤 A 第 3 点):
@@ -54,8 +44,8 @@ def enumerate_states(
           "string_set":  frozenset[int],              # 弦集合
           "min_fret":    int,                         # 组内最低品
           "max_fret":    int,                         # 组内最高品
-          "median_fret": float,                       # 中位品（S3.4 hand_pos）
-          "mean_fret":   float,                       # 平均品（S3.4 w_high）
+          "median_fret": float,                       # 中位品（ hand_pos）
+          "mean_fret":   float,                       # 平均品（ w_high）
           "span":        int,                         # max_fret - min_fret
           "n_open":      int,                         # 空弦数（fret==0）
         }
@@ -112,13 +102,10 @@ def enumerate_states(
 
 
 # =================================================================
-# S3.4: Chord-aware Viterbi DP（minimum-motion baseline）
 # =================================================================
 
 import numpy as np  # noqa: E402  (向量化的状态间转移代价矩阵)
 
-# 初始代价权重（计划 §3.3 步骤 B/C；allowed_span 初值 4 来自 Stage 2 统计）。
-# 仅 S3.5 会在 val（player 01）上网格搜索后更新，全程不看 test。
 DEFAULT_WEIGHTS = {
     "w_span": 1.0,        # 跨度超限惩罚
     "allowed_span": 4,    # 舒适手掌跨度（品）

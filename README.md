@@ -1,54 +1,52 @@
-# FretFlow
+# When Structured Priors Help Guitar String Assignment
 
-FretFlow assigns guitar notes to playable string–fret positions in standard tuning. Its research pipeline compares an event MLP and a contextual Transformer with three ways to use fretboard structure: a feasible-state mask, soft fusion with dynamic-programming costs, and injective chord decoding. The audio application pairs a frozen GAPS note detector with the string-assignment models and exports tablature, MIDI, and JSON.
+Research code and evaluation artifacts for assigning guitar notes to strings from annotated pitches and onsets. The central comparison keeps the Transformer and its candidate support fixed to isolate the information supplied by dynamic-programming costs. **FretFlow** is the accompanying audio-to-tablature demonstration in [`web/`](web/).
 
-## Try the symbolic example
+## Key results
 
-Use Python 3.11. Run commands from the repository root.
+| Comparison | Result |
+| --- | --- |
+| Held-out GuitarSet lead sheets, fixed fusion vs. Transformer | 72.43% vs. 71.14% string accuracy, paired gain **+1.29 pp** [0.79, 1.84] |
+| Fixed fusion vs. support-matched mask | **+1.19 pp** [0.68, 1.73] on the same frozen classifier |
+| Fixed fusion vs. mask at 10% and 100% of training lead sheets | **+5.49 pp** and **+1.19 pp**, respectively |
+| GOAT annotated notes, adaptive vs. fixed fusion | **−1.82 pp** [−2.60, −1.07] over 76 work groups |
+| GuitarSet solo recordings, fixed fusion vs. Transformer | Note-plus-string F1 **0.5859 vs. 0.5816**. The paired interval includes zero. |
+
+The costs and training-budget analyses reuse GuitarSet folds and are exploratory. The GOAT comparison tests the complete recipes, including their different DP weights. Accuracy measures agreement with the annotated string. Chord collisions and fret span are structural proxies.
+
+## Recompute the results
+
+Use Python 3.11. From the repository root:
 
 ```bash
-python -m venv .venv
-# Activate the environment, then:
-python -m pip install -r requirements.txt
-python examples/symbolic_demo.py
+python -m pip install -r requirements-results.txt
+python scripts/summarize_results.py --output runs/paper_results.json
 ```
 
-The example prints tablature for a synthetic phrase and writes `outputs/example_tab.txt`. It uses the chord-aware cost-only baseline and requires no recordings, annotations, or checkpoints.
+This recomputes the six-method benchmark, cost interventions, term ablations, training-budget contrasts, external work-level means and intervals, and audio track-level means and intervals from [archived metric records](results/frozen/). This command requires no datasets, checkpoints, or GPU. See [the reproduction guide](docs/reproduction.md) for the benchmark, full training commands, checkpoint conventions, and release coverage.
+
+## Retrain and evaluate
+
+```bash
+python -m pip install -r requirements.txt
+python scripts/prepare_guitarset.py path/to/annotation.zip
+python scripts/train_guitarset.py --model transformer --fold 0 --seed 0
+python scripts/train_guitarset.py --model mlp --fold 0 --seed 0
+python scripts/evaluate_guitarset.py --fold 0 --seed 0 --interventions
+python scripts/summarize_results.py --input runs/guitarset.json
+```
+
+Download the annotation archive from [GuitarSet on Zenodo](https://zenodo.org/records/3371780). The example trains and evaluates one fold and seed. The paper uses all five folds and three seeds. [Full procedures](docs/reproduction.md)
 
 ## Repository layout
 
-| Path | Purpose |
+| Path | Contents |
 | --- | --- |
-| [`src/data/`](src/data/) | Annotation adapters and group-aware dataset splits |
-| [`src/features/`](src/features/) | Event features, sequence windows, and batching |
-| [`src/baselines/`](src/baselines/) | Lowest-fret, chord DP, and min-marginal decoders |
-| [`src/models/`](src/models/) | MLP, Transformer, fixed fusion, and adaptive fusion |
-| [`src/evaluation/`](src/evaluation/) | String metrics, note matching, and paired statistics |
-| [`scripts/`](scripts/) | Data preparation, model training, and experiment entry points |
-| [`configs/`](configs/) | External validation and experimental protocols |
-| [`web/`](web/) | Gradio application, audio pipeline, playback, and export |
-| [`tests/`](tests/) | Unit and integration tests |
+| [`src/`](src/) | Note features, classifiers, DP decoders, and metrics |
+| [`configs/`](configs/) | Published test splits and validation-selected decoder parameters |
+| [`scripts/`](scripts/) | Dataset preparation, training, inference, and statistical summaries |
+| [`results/frozen/`](results/frozen/) | Archived metrics for numerical verification |
+| [`web/`](web/) | FretFlow web application |
+| [`examples/`](examples/) and [`tests/`](tests/) | Synthetic example and regression tests |
 
-## Research results
-
-On GuitarSet with disjoint lead sheets, five folds and three seeds, track-balanced string accuracy increased from **71.14%** for the Transformer to **72.43%** with fixed cost fusion. The paired 95% lead-sheet bootstrap interval for the gain was **0.79 to 1.84 percentage points**. In an exploratory comparison holding the candidate support fixed, aligned DP costs outperformed the flat-cost mask by **1.19 points**.
-
-On the 76-work GOAT annotated-note test, the frozen adaptive recipe scored **58.22%**, compared with **60.04%** for fixed fusion. Both recipes also differed in their DP weights. GuitarSet solo audio note-plus-string F1 was **0.5859** with fixed fusion and **0.5816** with the Transformer; the paired interval included zero. See [the experiment guide](docs/experiments.md) for protocols, data requirements, and definitions.
-
-## Audio application
-
-```bash
-python -m pip install -r requirements-web.txt
-python -m web.app
-```
-
-Open `http://127.0.0.1:7860`. Upload runs require a GAPS checkpoint and five trained Transformer checkpoints at the paths in [the setup guide](docs/experiments.md#audio-application). The interface accepts WAV, MP3, and M4A clips up to 60 seconds. Its fixed, pure Transformer, hard constraint, and Easy Play views support pitch-preserving edits and downloadable TAB, MIDI, and JSON.
-
-## Tests
-
-```bash
-python -m pip install -r requirements-dev.txt
-python -m pytest -q
-```
-
-Unit tests use synthetic fixtures. Tests that need GuitarSet events or checkpoints skip when those resources are absent. Public datasets and the GAPS checkpoint are available separately under their respective upstream terms. See [data and attribution](docs/experiments.md#data-and-attribution).
+To run the synthetic demonstration, install `requirements.txt` and run `python examples/symbolic_demo.py`. To run tests including the web interface, install `requirements-dev.txt` and run `python -m pytest -q`. [FretFlow setup](docs/reproduction.md#fretflow-demonstration)

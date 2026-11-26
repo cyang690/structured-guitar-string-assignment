@@ -1,18 +1,4 @@
-"""S4.2: MLP baseline 与合法弦 mask（STAGE4_PLAN 4.2 节）。
-
-结构（总计划 4.4, 不改）:
-
-    36 维特征 -> Linear(128) + ReLU + Dropout(0.2)
-             -> Linear(128) + ReLU + Dropout(0.2)
-             -> Linear(6)
-             -> 非法弦 logit 置 -inf
-
-合法弦 mask: 对 pitch p, 仅 0 <= p - OPEN_PITCH[s] <= 24 的弦 s 可弹。
-在 softmax 前把非法弦 logit 置 -inf, 保证非法弦概率恒为 0
-（invalid rate = 0, 与两条规则基线同口径公平比较）。
-
-mask 与 baselines.legal_strings 使用同一 OPEN_PITCH / MAX_FRET 单一来源。
-"""
+"""Mlp."""
 from __future__ import annotations
 
 import torch
@@ -96,7 +82,7 @@ class MLPModel(nn.Module):
     """完整 MLP baseline: EventFeatureEncoder + MLPClassifier。
 
     输入 (pitch_index, continuous) 来自 features.event_features.featurize_events,
-    Stage 5 Transformer 复用同一 encoder 保证 E1 特征公平。
+     Transformer 复用同一 encoder 保证 E1 特征公平。
     """
 
     def __init__(

@@ -1,0 +1,80 @@
+{
+  "selection": "Each fold used only its own validation lead sheets.",
+  "folds": [
+    {
+      "fold": 0,
+      "dp_weights": {
+        "w_move": 2.0,
+        "w_jump": 0.0,
+        "w_span": 2.0,
+        "allowed_span": 3,
+        "w_high": 0.1,
+        "w_open": -0.1,
+        "jump_thresh": 5.0,
+        "w_string": 0.5
+      },
+      "alpha": 0.1,
+      "tau": 1.0
+    },
+    {
+      "fold": 1,
+      "dp_weights": {
+        "w_move": 1.0,
+        "w_jump": 2.0,
+        "w_span": 2.0,
+        "allowed_span": 5,
+        "w_high": 0.0,
+        "w_open": 0.1,
+        "jump_thresh": 5.0,
+        "w_string": 0.5
+      },
+      "alpha": 0.25,
+      "tau": 0.25
+    },
+    {
+      "fold": 2,
+      "dp_weights": {
+        "w_move": 0.5,
+        "w_jump": 2.0,
+        "w_span": 0.5,
+        "allowed_span": 4,
+        "w_high": 0.0,
+        "w_open": 0.1,
+        "jump_thresh": 5.0,
+        "w_string": 0.5
+      },
+      "alpha": 0.25,
+      "tau": 0.25
+    },
+    {
+      "fold": 3,
+      "dp_weights": {
+        "w_move": 0.5,
+        "w_jump": 0.0,
+        "w_span": 1.0,
+        "allowed_span": 3,
+        "w_high": 0.0,
+        "w_open": -0.1,
+        "jump_thresh": 5.0,
+        "w_string": 0.5
+      },
+      "alpha": 0.25,
+      "tau": 0.5
+    },
+    {
+      "fold": 4,
+      "dp_weights": {
+        "w_move": 0.5,
+        "w_jump": 2.0,
+        "w_span": 1.0,
+        "allowed_span": 4,
+        "w_high": 0.0,
+        "w_open": 0.1,
+        "jump_thresh": 5.0,
+        "w_string": 0.5
+      },
+      "alpha": 0.25,
+      "tau": 1.0
+    }
+  ]
+}

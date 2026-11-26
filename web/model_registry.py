@@ -12,20 +12,19 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-sys.path.insert(0, str(ROOT / "scripts"))
 
 from baselines.chord_dp import enumerate_states  # noqa: E402
 from baselines.dp_marginal import costs_to_log_p_dp, min_marginal_costs  # noqa: E402
 from baselines.legal_strings import is_playable  # noqa: E402
 from baselines.neural_dp import neural_viterbi  # noqa: E402
-from evaluation.evaluate_transdp import neural_log_prob_track  # noqa: E402
+from models.prior_fusion import compute_neural_log_prob as neural_log_prob_track  # noqa: E402
 from evaluation.per_track import OPEN_PITCH  # noqa: E402
 from models.prior_fusion import soft_fuse  # noqa: E402
 from models.transformer import TransformerClassifier  # noqa: E402
-from s6e_downstream_eval import STRUCTURE_ONLY_WEIGHTS, load_fold_configs  # noqa: E402
+from evaluation.decoders import STRUCTURE_ONLY_WEIGHTS, load_fold_configs  # noqa: E402
 from web.easy_play import predict_easy_play  # noqa: E402
 
-CKPT_DIR = ROOT / "checkpoints/stage5_5"
+CKPT_DIR = ROOT / "checkpoints/guitarset"
 FOLDS = tuple(range(5))
 SEED = 0
 
@@ -70,7 +69,7 @@ class DeploymentEnsemble:
         self.models: dict[int, TransformerClassifier] = {}
         for member in self.registry["members"]:
             doc = torch.load(ROOT / member["checkpoint"], map_location=self.device,
-                             weights_only=False)
+                             weights_only=True)
             model = TransformerClassifier().to(self.device)
             model.load_state_dict(doc["model_state"])
             model.eval()

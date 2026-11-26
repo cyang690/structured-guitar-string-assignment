@@ -1,10 +1,4 @@
-"""S4.11: per_track 指标口径与 evaluate_mlp 聚合/schema 单元测试。
-
-覆盖 STAGE4_PLAN §10 S4.11:
-  _median 奇偶长度; track_metrics 手算 (conflict/exact/span/invalid/shift);
-  aggregate CI 形状 + seed=0 可复现 + None 跳过; fold_mean;
-  evaluate_mlp.seed_mean; predict_track 输出 schema 与合法性。
-"""
+"""Tests for Per track."""
 import os
 import sys
 
@@ -14,7 +8,7 @@ import torch
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(PROJECT_ROOT, "src"))
 
-from evaluation.evaluate_mlp import predict_track, seed_mean  # noqa: E402
+from evaluation.mlp_inference import predict_track, seed_mean  # noqa: E402
 from evaluation.per_track import (  # noqa: E402
     METRICS, LARGE_SHIFT_THRESH, OPEN_PITCH, _median, aggregate, fold_mean,
     track_metrics,

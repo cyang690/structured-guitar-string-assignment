@@ -1,41 +1,4 @@
-"""Stage 6 端到端 Audio -> Tab 指标与五类互斥错误分解.
-
-协议 (STAGE6_PLAN.md §5.2--§5.4, C10):
-
-上游 Audio -> MIDI (§5.1, 按 track 计算后等权平均):
-  - note onset precision / recall / F1 (pitch 相同 + onset ±50 ms);
-  - onset absolute error 的 median 与 P90;
-  - 每 track truth/predicted/matched note 数;
-  - 漏音率与额外音率.
-
-匹配音符上的下游能力 (§5.2, 只在匹配对上计算):
-  - track-balanced string accuracy;
-  - supported-class track macro-F1;
-  - invalid string/fret rate.
-  该表衡量 "上游找到正确音符后下游能否选对弦", 不得称为完整端到端性能.
-
-完整端到端 Audio -> Tab (§5.3):
-  - note+string precision / recall / F1 (pitch+onset+string 全对才算 TP);
-  - pitch 与 string 唯一决定 fret; 若 pred_fret != pitch - OPEN_PITCH[pred_string]
-    触发实现审计 (fret_inconsistency), 不静默修复, 不计入 invalid_rate 以外指标.
-
-五类互斥错误分解 (§5.4, 占 truth/prediction 各自比例, 总数守恒):
-  1. 上游漏音 (truth 侧): unmatched truth, 且无任何 pred 在 onset 容差内;
-  2. 上游额外音 (pred 侧): unmatched pred, 且无任何 truth 在 onset 容差内;
-  3. pitch/onset 不满足 (两侧分别报告): unmatched 事件在 onset 容差内有另一侧
-     事件, 但 pitch 不同或 onset 超容差, 即 "检测到但音高/时间错";
-  4. 下游弦位错误: pitch/onset 已匹配但 string 错误;
-  5. 完整正确: pitch、onset、string 均正确.
-
-守恒性 (C10):
-  truth 侧: cat1 + cat3_truth + cat4 + cat5 == truth_count
-  pred  侧: cat2 + cat3_pred  + cat4 + cat5 == pred_count
-  TP/FP/FN 可由原始匹配重算:
-    note TP = matched = cat4 + cat5;  note FN = truth - matched;  note FP = pred - matched
-    note+string TP = cat5; FN = truth - cat5; FP = pred - cat5.
-
-不使用 test truth 调 threshold; 不删除空预测 track; 空输入指标记为 None (未定义).
-"""
+"""End to end metrics."""
 from __future__ import annotations
 
 import numpy as np
@@ -100,7 +63,7 @@ def annotate_matched_with_strings(
     """把每个匹配对与 truth 的 true_string 和 pred 的 pred_string/pred_fret 拼接.
 
     pred_events[pred_index] 必须由下游模型标注 ``pred_string`` 与 ``pred_fret``
-    (S6-E 产出). truth_events[truth_index] 含 ``string`` (Stage 2 真值).
+    ( 产出). truth_events[truth_index] 含 ``string`` ( 真值).
 
     返回 list[dict], 每项含:
       truth_index, pred_index, pitch, true_string, pred_string, pred_fret,
@@ -291,10 +254,7 @@ def end_to_end_metrics(
     }
 
     # --- 守恒性自检 (C10): 不通过时写入 audit_failure, 不抛异常以保留产物. ---
-    # 当 annotated_pairs=None (S6-D, string 未接入): cat4/cat5=0, 匹配对尚未按
     # string 分类; 此时用 note 级守恒 (cat1+cat3_truth + n_matched == truth_count),
-    # level 标记为 note_only 以示 cat4/cat5 待 S6-E 补全.
-    # 当 annotated_pairs 提供 (S6-E+): 用 5 类守恒 (cat1+cat3_truth+cat4+cat5 == truth_count).
     if annotated_pairs is not None and annotated_pairs:
         conservation = {
             "truth_side": (cat1_truth + cat3_truth + cat4 + cat5 == n_truth),
@@ -338,13 +298,12 @@ def end_to_end_metrics(
 
 
 # ---------------------------------------------------------------------------
-# 跨 track 聚合 (track 等权, 供 S6-D/S6-F 使用)
 # ---------------------------------------------------------------------------
 
 def aggregate_tracks(per_track_metrics: list[dict]) -> dict:
     """track 等权聚合上游/端到端指标, 跳过 None (未定义).
 
-    不在此处做 cluster bootstrap (留给 S6-F 的 paired_cluster_bootstrap).
+    不在此处做 cluster bootstrap (留给  的 paired_cluster_bootstrap).
     """
     def _mean(key):
         vals = [r[key] for r in per_track_metrics if r.get(key) is not None]

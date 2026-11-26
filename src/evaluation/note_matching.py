@@ -1,32 +1,4 @@
-"""Stage 6 端到端音符匹配器。
-
-协议 (STAGE6_PLAN.md §4.3, §5.3, 冻结于 S6-C):
-
-1. 主匹配规则:
-   - prediction 与 truth 的 MIDI pitch 相同;
-   - onset 绝对误差不超过 ``onset_tolerance`` (默认 0.05 s = 50 ms, 主协议);
-   - 每个 prediction 与 truth 最多匹配一次 (一对一);
-   - 在候选边中按 onset 绝对误差最小进行确定性一对一最小代价二分匹配;
-   - 若并列, 以稳定 event ID 打破.
-
-2. 实现要点:
-   - 按 track、按 pitch 分组, 每组内用 ``scipy.optimize.linear_sum_assignment``
-     求最小代价二分匹配 (非贪心), 避免贪心顺序产生次优匹配;
-   - 超过 ``onset_tolerance`` 的候选边被排除 (代价设为极大值, 匹配后丢弃);
-   - 并列打破: 以微小的排序距离代价优先对齐稳定 event ID,
-     子表已按 (onset, event_id) 排序, 因此下标顺序即稳定 event ID 顺序;
-   - offset/duration 不作匹配门槛, 只随匹配结果携带供误差描述.
-
-3. 退化与边界:
-   - 空 truth / 空 pred 显式返回, matched=[] 且 unmatched 为全部;
-   - 某 pitch 只在一侧出现时, 该侧全部记为 unmatched;
-   - 全部候选边越界时, 该 pitch 的两侧全部 unmatched.
-
-20/30/100 ms 仅作事后敏感性分析, 不替换 50 ms 主协议; 调用方需显式传不同
-``onset_tolerance`` 并在产物中记录其属于敏感性而非主结果.
-
-不使用 test truth 调 threshold 或匹配规则; 不删除空预测 track.
-"""
+"""Note matching."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -239,7 +211,7 @@ def match_notes_sensitivity(
 ) -> dict[str, MatchResult]:
     """事后 onset 容差敏感性. 返回 {f"{tol_ms}ms": MatchResult}.
 
-    仅用于 S6-D 的敏感性分析, 主结果必须取 50 ms 那一项.
+    仅用于  的敏感性分析, 主结果必须取 50 ms 那一项.
     """
     return {f"{int(t * 1000)}ms": match_notes(
         truth_events, pred_events, track_id=track_id, onset_tolerance=t

@@ -1,4 +1,4 @@
-"""Stage 5.5-B: version 2 macro-F1 definitions and legacy compatibility."""
+"""Tests for Metrics v2."""
 import os
 import sys
 

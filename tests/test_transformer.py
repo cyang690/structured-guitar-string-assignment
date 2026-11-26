@@ -1,15 +1,4 @@
-"""S5.2: Transformer 模型单元测试。
-
-覆盖 STAGE5_PLAN §6 S5.2 判据：
-  - 逐层结构断言
-  - 输出形状 (B, L, 6)
-  - 非法弦 logit = -inf
-  - softmax 后非法弦概率恒 0
-  - pad 位置输出被 mask 且不影响有效位置
-  - 同 seed 初始化一致
-  - 梯度有限
-  - 参数量落盘
-"""
+"""Tests for Transformer."""
 import os
 import sys
 

@@ -1,21 +1,4 @@
-"""S5.5: 先验融合模块（soft 融合，STAGE5_PLAN §4.5 A）。
-
-公式:
-  final_log_prob = log_p_neural + alpha * log_p_dp
-  final_log_prob[illegal] = -inf
-
-其中:
-  - log_p_neural = log(softmax(neural_logits)) 逐事件 log 概率
-  - log_p_dp = log_softmax(-C_i(s)/tau) Stage 3 min-marginal 先验 (合法弦和=1, 非法 -inf)
-  - alpha ≥ 0 先验强度；alpha=0 纯神经, alpha→∞ 纯 DP
-
-数学等价于贝叶斯先验融合: p_final ∝ p_neural * p_dp^alpha (归一化后合法弦和=1)。
-
-硬约束（与 Stage 3 一致性）:
-  - log_p_dp 来源 = outputs/stage3/dp_prior.npz (冻结, 逐事件 C_i(s) 与 log_p_dp)
-  - 首次加载时逐事件断言 log_p_dp 与 build_track_prior 一致 (防两套先验漂移)
-  - 不在 soft 路线再加 alpha·log_p_dp 之外的项（hard 路线见 neural_dp.py）
-"""
+"""Fuse neural log scores with conditional minimum-path costs."""
 from __future__ import annotations
 
 import os

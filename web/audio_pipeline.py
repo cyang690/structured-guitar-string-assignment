@@ -1,4 +1,4 @@
-"""Fresh-audio Stage 7 pipeline with deterministic cache and exports."""
+"""Run audio transcription and export synchronized tablature."""
 from __future__ import annotations
 
 import hashlib
@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
-os.environ.setdefault("NUMBA_CACHE_DIR", str(ROOT / "tmp/numba_stage7"))
+os.environ.setdefault("NUMBA_CACHE_DIR", str(ROOT / "runs/numba_cache"))
 
 import librosa
 import numpy as np
@@ -21,21 +21,21 @@ import soundfile as sf
 import torch
 
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "src"))
 
 from hf_midi_transcription import MidiTranscriptionModel  # noqa: E402
-from scripts.s6a_smoke_audit import validate_events  # noqa: E402
-from scripts.s6b_run_gaps import trim_and_reprocess  # noqa: E402
-from s6e_downstream_eval import convert_gaps_to_downstream  # noqa: E402
+from web.gaps import validate_events  # noqa: E402
+from web.gaps import trim_and_reprocess  # noqa: E402
+from web.gaps import convert_gaps_to_downstream  # noqa: E402
 from web.export import export_ascii_tab, export_json, export_midi, export_tab_png  # noqa: E402
 from web.model_registry import DeploymentEnsemble, file_sha256  # noqa: E402
 
-CACHE_ROOT = ROOT / "outputs/stage7/cache"
+CACHE_ROOT = ROOT / "runs/demo/cache"
 MAX_SECONDS = 60.0
 TARGET_SR = 16_000
 
 
-class Stage7AudioPipeline:
+class AudioPipeline:
     def __init__(self, device: str | None = None):
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         random.seed(0)
@@ -53,13 +53,12 @@ class Stage7AudioPipeline:
 
     def _protocol_hash(self) -> str:
         parts = [file_sha256(ROOT / "checkpoints/guitar-gaps.pth")]
-        parts += [file_sha256(ROOT / "checkpoints/stage5_5" /
+        parts += [file_sha256(ROOT / "checkpoints/guitarset" /
                              f"song_transformer_fold{k}_seed0.pt") for k in range(5)]
-        for path in (ROOT / "outputs/stage5_5/song_dp_weights_by_fold.json",
-                     ROOT / "outputs/stage5_5/song_soft_selected_params.json",
+        for path in (ROOT / "configs/guitarset_decoders.json",
                      ROOT / "web/audio_pipeline.py", ROOT / "web/model_registry.py",
                      ROOT / "web/easy_play.py", ROOT / "web/export.py",
-                     ROOT / "scripts/s6b_run_gaps.py"):
+                     ROOT / "web/gaps.py", ROOT / "src/evaluation/decoders.py"):
             parts.append(file_sha256(path))
         return hashlib.sha256("|".join(parts).encode()).hexdigest()
 
@@ -169,7 +168,7 @@ class Stage7AudioPipeline:
         predictions = self.ensemble.predict(downstream)
         downstream_seconds = time.perf_counter() - started
         payload = {
-            "schema_version": "stage7-v1", "audio_sha256": audio_hash,
+            "schema_version": "fretflow-upload-v1", "audio_sha256": audio_hash,
             "protocol_sha256": self.protocol_hash, "source_name": path.name,
             "audio": {"duration_sec": duration, "original_sr": sr,
                       "channels": channels, "gaps_sample_rate": TARGET_SR},

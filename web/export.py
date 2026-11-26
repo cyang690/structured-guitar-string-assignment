@@ -1,4 +1,4 @@
-"""Stage 7 MIDI, JSON and tablature image exports."""
+"""Write MIDI, JSON, and tablature exports."""
 from __future__ import annotations
 
 import json

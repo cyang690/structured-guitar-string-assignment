@@ -1,11 +1,4 @@
-"""S6-C: end_to_end_metrics.py 单元测试.
-
-覆盖 STAGE6_PLAN §5.2--§5.4, C10:
-  - TP/FP/FN 守恒与可重算;
-  - string/fret 一致性审计 (pitch+string 决定 fret);
-  - 五类错误分解互斥且总数守恒;
-  - 空输入与未定义指标.
-"""
+"""Tests for End to end metrics."""
 import os
 import sys
 

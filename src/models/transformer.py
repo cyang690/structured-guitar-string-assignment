@@ -1,17 +1,4 @@
-"""S5.2: Transformer 弦位分类模型（E1 第 4 行 / Stage 5 纯 Transformer）。
-
-STAGE5_PLAN §4.2–4.3:
-  输入投影: Linear(37→128) 作用于 [36 维共享事件特征 ⊕ 1 维 gap]
-  位置编码: SinusoidalPositionalEncoding(d_model=128, max_len=128)
-  主体: 4-layer Transformer Encoder (d_model=128, nhead=4, ffn=512, dropout=0.1)
-  分类头: Linear(128→6)
-  合法弦 mask: 复用 Stage 4 compute_legal_mask（适配 (B,L) 批量）
-
-共享约束:
-  - EventFeatureEncoder v1.0 原样复用（36 维当前事件特征，冻结）
-  - compute_legal_mask 单一来源（与 MLP / Stage 3 legal_strings 同口径）
-  - config() + feature_spec() 落 checkpoint
-"""
+"""Transformer."""
 from __future__ import annotations
 
 from typing import Any

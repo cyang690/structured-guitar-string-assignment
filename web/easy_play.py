@@ -1,8 +1,4 @@
-"""Deterministic ergonomic fingering route for the Stage 7 product UI.
-
-This is a deployment post-processor, not a held-out research result. It keeps
-detected pitches/onsets fixed and minimizes a stronger playability cost.
-"""
+"""Optimize heuristic fingering costs for the demonstration."""
 from __future__ import annotations
 
 from collections import OrderedDict
